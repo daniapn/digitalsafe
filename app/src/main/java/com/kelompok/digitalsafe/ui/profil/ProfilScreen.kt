@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,16 +18,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +58,9 @@ fun ProfilScreen(
     val state by vm.state.collectAsState()
     val context = LocalContext.current
 
+    var showEdit by remember { mutableStateOf(false) }
+    var nameInput by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) { vm.load() }
 
     val picker = rememberLauncherForActivityResult(
@@ -59,6 +69,29 @@ fun ProfilScreen(
         if (uri != null) {
             uriToJpegBytes(context, uri)?.let { vm.uploadAvatar(it) }
         }
+    }
+
+    // Dialog edit nama
+    if (showEdit) {
+        AlertDialog(
+            onDismissRequest = { showEdit = false },
+            title = { Text("Edit profil") },
+            text = {
+                OutlinedTextField(
+                    value = nameInput,
+                    onValueChange = { nameInput = it },
+                    label = { Text("Nama lengkap") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.updateName(nameInput); showEdit = false }) { Text("Simpan") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEdit = false }) { Text("Batal") }
+            }
+        )
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -73,7 +106,6 @@ fun ProfilScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Foto profil
                 Box(
                     Modifier.size(110.dp).clip(CircleShape),
                     contentAlignment = Alignment.Center
@@ -95,17 +127,6 @@ fun ProfilScreen(
                     }
                 }
 
-                OutlinedButton(
-                    onClick = {
-                        picker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    enabled = !state.isUploading
-                ) {
-                    Text(if (state.isUploading) "Mengunggah..." else "Ganti foto")
-                }
-
                 Text(
                     profile?.fullName ?: "-",
                     style = MaterialTheme.typography.titleLarge,
@@ -114,6 +135,29 @@ fun ProfilScreen(
                 Text(profile?.email ?: "-", style = MaterialTheme.typography.bodyMedium)
                 if (profile?.isAdmin == true) {
                     Text("Akun admin", color = MaterialTheme.colorScheme.primary)
+                }
+
+                // Edit profil: ganti foto dan ubah nama
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            picker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = !state.isUploading
+                    ) {
+                        Text(if (state.isUploading) "Mengunggah..." else "Ganti foto")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            nameInput = profile?.fullName ?: ""
+                            showEdit = true
+                        },
+                        enabled = !state.isSaving
+                    ) {
+                        Text(if (state.isSaving) "Menyimpan..." else "Edit profil")
+                    }
                 }
 
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

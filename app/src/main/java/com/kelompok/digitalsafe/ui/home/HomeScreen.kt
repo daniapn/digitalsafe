@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -22,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,23 +71,6 @@ fun HomeScreen(
             }
         }
 
-        // Kategori (LazyRow)
-        item {
-            Text("Kategori Materi", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.categories, key = { it.id }) { category ->
-                    Card(Modifier.clickable { onOpenMateri() }) {
-                        Text(
-                            category.categoryName,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
-            }
-        }
-
         // Akses cepat
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -98,7 +81,15 @@ fun HomeScreen(
 
         // Materi terbaru (LazyColumn)
         item {
-            Text("Materi Terbaru", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Materi Terbaru",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onOpenMateri) { Text("Lihat semua") }
+            }
         }
         when {
             state.isLoading && state.latest.isEmpty() -> item { LoadingBox(Modifier.height(120.dp)) }
@@ -128,3 +119,4 @@ private fun QuickAction(
         }
     }
 }
+

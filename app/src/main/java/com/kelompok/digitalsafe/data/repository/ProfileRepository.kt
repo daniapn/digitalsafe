@@ -31,4 +31,12 @@ class ProfileRepository {
         }
         return url
     }
+    // UPDATE: ubah nama lengkap
+    suspend fun updateFullName(name: String) {
+        val uid = supabase.auth.currentUserOrNull()?.id ?: error("Belum login")
+        supabase.from("profiles").update({ set("full_name", name) }) {
+            filter { eq("id", uid) }
+        }
+    }
+
 }

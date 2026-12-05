@@ -32,6 +32,14 @@ data class EducationalContent(
     @SerialName("created_at") val createdAt: String? = null
 )
 
+@Serializable
+data class ContentUpdate(
+    @SerialName("category_id") val categoryId: Long,
+    val title: String,
+    val content: String,
+    @SerialName("image_url") val imageUrl: String? = null
+)
+
 // Dipakai saat INSERT materi baru (tanpa id dan created_at)
 @Serializable
 data class NewContent(
@@ -80,6 +88,34 @@ data class QuizAttemptHistory(
     @SerialName("completed_at") val completedAt: String? = null,
     val quizzes: QuizTitle? = null
 )
+// ===== Kuis: dipakai admin =====
+@Serializable
+data class NewQuiz(
+    val id: String,
+    @SerialName("category_id") val categoryId: Long,
+    val title: String,
+    val description: String
+)
+
+@Serializable
+data class QuizUpdate(
+    @SerialName("category_id") val categoryId: Long,
+    val title: String,
+    val description: String
+)
+
+@Serializable
+data class NewQuizQuestion(
+    @SerialName("quiz_id") val quizId: String,
+    val question: String,
+    @SerialName("option_a") val optionA: String,
+    @SerialName("option_b") val optionB: String,
+    @SerialName("option_c") val optionC: String,
+    @SerialName("option_d") val optionD: String,
+    @SerialName("correct_answer") val correctAnswer: String,
+    val explanation: String
+)
+
 
 // ===== Bookmark (Anggota 3) =====
 @Serializable
@@ -120,4 +156,11 @@ data class SecurityAssessment(
     val score: Int,
     @SerialName("risk_level") val riskLevel: String,
     @SerialName("created_at") val createdAt: String? = null
+)
+// Dipakai admin saat tambah/ubah pertanyaan checklist
+@Serializable
+data class ChecklistInput(
+    val question: String,
+    val recommendation: String,
+    val category: String
 )
