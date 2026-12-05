@@ -15,6 +15,7 @@ data class ProfilUiState(
     val isLoading: Boolean = true,
     val profile: Profile? = null,
     val isUploading: Boolean = false,
+    val isSaving: Boolean = false,
     val error: String? = null
 )
 
@@ -44,6 +45,23 @@ class ProfilViewModel : ViewModel() {
                 _state.update { it.copy(isUploading = false, profile = profileRepo.getMyProfile()) }
             } catch (e: Exception) {
                 _state.update { it.copy(isUploading = false, error = e.message ?: "Gagal mengunggah foto") }
+            }
+        }
+    }
+
+    // UPDATE: ubah nama lengkap
+    fun updateName(name: String) {
+        if (name.isBlank()) {
+            _state.update { it.copy(error = "Nama tidak boleh kosong") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true, error = null) }
+            try {
+                profileRepo.updateFullName(name.trim())
+                _state.update { it.copy(isSaving = false, profile = profileRepo.getMyProfile()) }
+            } catch (e: Exception) {
+                _state.update { it.copy(isSaving = false, error = e.message ?: "Gagal menyimpan profil") }
             }
         }
     }

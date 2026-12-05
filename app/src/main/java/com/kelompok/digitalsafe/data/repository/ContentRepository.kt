@@ -1,6 +1,7 @@
 package com.kelompok.digitalsafe.data.repository
 
 import com.kelompok.digitalsafe.data.model.Category
+import com.kelompok.digitalsafe.data.model.ContentUpdate
 import com.kelompok.digitalsafe.data.model.EducationalContent
 import com.kelompok.digitalsafe.data.model.NewContent
 import com.kelompok.digitalsafe.data.supabase
@@ -12,13 +13,11 @@ import java.util.UUID
 
 class ContentRepository {
 
-    // READ: semua kategori
     suspend fun getCategories(): List<Category> =
         supabase.from("categories")
             .select { order("id", Order.ASCENDING) }
             .decodeList<Category>()
 
-    // READ: daftar materi, boleh difilter kategori dan dibatasi jumlahnya
     suspend fun getContents(categoryId: Long? = null, limit: Long? = null): List<EducationalContent> =
         supabase.from("educational_contents")
             .select {
@@ -28,13 +27,11 @@ class ContentRepository {
             }
             .decodeList<EducationalContent>()
 
-    // READ: satu materi berdasarkan id
     suspend fun getContent(id: String): EducationalContent =
         supabase.from("educational_contents")
             .select { filter { eq("id", id) } }
             .decodeSingle<EducationalContent>()
 
-    // UPLOAD: simpan gambar ke bucket dan kembalikan URL publiknya
     suspend fun uploadImage(bytes: ByteArray): String {
         val bucket = supabase.storage.from("educational-images")
         val path = "contents/${UUID.randomUUID()}.jpg"
@@ -42,8 +39,33 @@ class ContentRepository {
         return bucket.publicUrl(path)
     }
 
-    // CREATE: tambah materi baru (hanya admin yang lolos RLS)
+    // Menghapus file gambar dari bucket berdasarkan URL publiknya (gagal = diabaikan)
+    suspend fun deleteImageByUrl(url: String) {
+        try {
+            val path = url.substringAfter("/educational-images/")
+            supabase.storage.from("educational-images").delete(path)
+        } catch (e: Exception) {
+            // file lama gagal dihapus: tidak fatal
+        }
+    }
+
+    // CREATE
     suspend fun addContent(newContent: NewContent) {
         supabase.from("educational_contents").insert(newContent)
+    }
+
+    // UPDATE
+    suspend fun updateContent(id: String, data: ContentUpdate) {
+        supabase.from("educational_contents").update(data) {
+            filter { eq("id", id) }
+        }
+    }
+
+    // DELETE: hapus baris, lalu hapus file gambarnya
+    suspend fun deleteContent(content: EducationalContent) {
+        supabase.from("educational_contents").delete {
+            filter { eq("id", content.id) }
+        }
+        content.imageUrl?.takeIf { it.isNotBlank() }?.let { deleteImageByUrl(it) }
     }
 }

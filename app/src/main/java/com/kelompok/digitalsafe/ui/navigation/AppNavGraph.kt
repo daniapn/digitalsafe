@@ -10,10 +10,12 @@ import com.kelompok.digitalsafe.ui.auth.RegisterScreen
 import com.kelompok.digitalsafe.ui.bookmark.BookmarkScreen
 import com.kelompok.digitalsafe.ui.cekkeamanan.SecurityCheckScreen
 import com.kelompok.digitalsafe.ui.cekkeamanan.SecurityHistoryScreen
+import com.kelompok.digitalsafe.ui.cekkeamanan.SecurityManageScreen
 import com.kelompok.digitalsafe.ui.home.HomeScreen
 import com.kelompok.digitalsafe.ui.kuis.QuizHistoryScreen
 import com.kelompok.digitalsafe.ui.kuis.QuizListScreen
 import com.kelompok.digitalsafe.ui.kuis.QuizPlayScreen
+import com.kelompok.digitalsafe.ui.kuis.QuizEditScreen
 import com.kelompok.digitalsafe.ui.materi.AddMateriScreen
 import com.kelompok.digitalsafe.ui.materi.MateriDetailScreen
 import com.kelompok.digitalsafe.ui.materi.MateriListScreen
@@ -79,9 +81,20 @@ fun AppNavGraph(
         composable(Routes.MATERI_DETAIL) { entry ->
             MateriDetailScreen(
                 contentId = entry.arguments?.getString("id") ?: "",
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Routes.materiEdit(id)) }
+            )
+        }
+        composable(Routes.MATERI_ADD) {
+            AddMateriScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.MATERI_EDIT) { entry ->
+            AddMateriScreen(
+                contentId = entry.arguments?.getString("id"),
                 onBack = { navController.popBackStack() }
             )
         }
+
         composable(Routes.MATERI_ADD) {
             AddMateriScreen(onBack = { navController.popBackStack() })
         }
@@ -90,9 +103,18 @@ fun AppNavGraph(
         composable(Routes.KUIS) {
             QuizListScreen(
                 onOpenQuiz = { id -> navController.navigate(Routes.kuisKerja(id)) },
-                onOpenHistory = { navController.navigate(Routes.KUIS_RIWAYAT) }
+                onOpenHistory = { navController.navigate(Routes.KUIS_RIWAYAT) },
+                onAddQuiz = { navController.navigate(Routes.kuisEdit()) },
+                onEditQuiz = { id -> navController.navigate(Routes.kuisEdit(id)) }
             )
         }
+        composable(Routes.KUIS_EDIT) { entry ->
+            QuizEditScreen(
+                quizId = entry.arguments?.getString("id")?.takeIf { it != "new" },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
         composable(Routes.KUIS_KERJA) { entry ->
             QuizPlayScreen(
                 quizId = entry.arguments?.getString("id") ?: "",
@@ -113,9 +135,14 @@ fun AppNavGraph(
         // ----- Cek Keamanan -----
         composable(Routes.CEK) {
             SecurityCheckScreen(
-                onOpenHistory = { navController.navigate(Routes.CEK_RIWAYAT) }
+                onOpenHistory = { navController.navigate(Routes.CEK_RIWAYAT) },
+                onManage = { navController.navigate(Routes.CEK_KELOLA) }
             )
         }
+        composable(Routes.CEK_KELOLA) {
+            SecurityManageScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(Routes.CEK_RIWAYAT) {
             SecurityHistoryScreen(onBack = { navController.popBackStack() })
         }
